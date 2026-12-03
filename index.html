@@ -2,249 +2,125 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>camreaction • by Tama-ID</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>camreaction - by Tama-ID</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;800&display=swap" rel="stylesheet">
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{background:#0a0a0f;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;overflow:hidden;height:100dvh}
-  #wrap{position:fixed;inset:0}
-  video#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:saturate(1.15) contrast(1.05)}
-  canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
-  #vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%);z-index:2;pointer-events:none}
-  #top{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:flex-start;padding:16px 16px 0}
-  .pill{background:rgba(0,0,0,.45);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:8px 14px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.02em}
-  .dot{width:8px;height:8px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 0 rgba(255,59,48,.7);animation:pulse 1.6s infinite}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,59,48,.6)}70%{box-shadow:0 0 0 10px rgba(255,59,48,0)}100%{box-shadow:0 0 0 0 rgba(255,59,48,0)}}
-  #logo{text-align:center;line-height:1}
-  #logo b{font-size:22px;letter-spacing:-.02em;font-weight:800}
-  #logo b span{background:linear-gradient(90deg,#ff5e8a,#ffb86b,#a78bfa,#5eead4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-  #logo i{display:block;font-style:normal;font-size:10px;letter-spacing:.28em;opacity:.75;margin-top:4px;font-family:'JetBrains Mono',monospace}
-  #gestureBadge{position:absolute;top:78px;left:50%;transform:translateX(-50%) translateY(-10px);z-index:10;background:rgba(255,255,255,.95);color:#111;padding:10px 18px;border-radius:999px;font-weight:800;font-size:14px;opacity:0;transition:.25s;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-  #gestureBadge.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  #gestureBadge small{font-weight:600;opacity:.6;margin-left:6px}
-  #bottom{position:absolute;bottom:0;left:0;right:0;z-index:10;padding:0 14px 14px}
-  #guide{background:rgba(10,10,15,.62);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:12px}
-  #guideTitle{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-  #guideTitle b{font-size:13px}
-  #guideTitle span{font-size:11px;opacity:.6;font-family:'JetBrains Mono',monospace}
-  #chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-  #chips::-webkit-scrollbar{display:none}
-  .chip{flex:0 0 auto;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:8px 10px;text-align:center;min-width:78px;cursor:pointer;transition:.2s}
-  .chip.active{background:#fff;color:#111;border-color:#fff;transform:scale(1.04)}
-  .chip .e{font-size:22px;line-height:1;display:block}
-  .chip .n{font-size:10px;font-weight:700;margin-top:5px;display:block}
-  .chip .d{font-size:9px;opacity:.6;display:block}
-  #actions{display:flex;gap:10px;margin-top:12px}
-  button{flex:1;border:0;border-radius:999px;padding:13px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer}
-  #startBtn{background:#fff;color:#111}
-  #startBtn:disabled{opacity:.5}
-  #testBtn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(10px)}
-  #status{text-align:center;font-size:11px;opacity:.7;margin-top:9px;font-family:'JetBrains Mono',monospace}
-  #angryFlash{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,0,0,.28),transparent 60%);opacity:0;pointer-events:none;z-index:4;transition:opacity .2s}
-  @media(min-width:768px){#bottom{max-width:560px;margin:0 auto;left:0;right:0}}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;font-family:Inter,sans-serif;overflow:hidden;height:100dvh;color:#fff}
+#app{position:fixed;inset:0;background:#000}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+/* Dynamic Island iPhone */
+#island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:126px;height:34px;background:#000;border-radius:999px;z-index:20;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;gap:6px;border:1px solid #222}
+#island i{width:9px;height:9px;background:#1a1a1a;border-radius:50%;display:block}
+#island b{width:6px;height:6px;background:#0a2a4a;border-radius:50%;display:block}
+/* Status atas kayak iPhone */
+#statusBar{position:absolute;top:0;left:0;right:0;z-index:15;display:flex;justify-content:space-between;padding:14px 26px 0;font-size:13px;font-weight:600}
+#time{letter-spacing:.02em}
+#rightIcons{opacity:.95}
+/* Nama FaceTime */
+#nameTag{position:absolute;top:52px;left:14px;z-index:15;background:rgba(0,0,0,.35);backdrop-filter:blur(10px);padding:6px 10px;border-radius:8px;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center}
+#nameTag span{width:7px;height:7px;background:#30d158;border-radius:50%}
+/* Badge efek tengah - PERSIS IPHONE */
+#badge{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%) scale(.6);z-index:10;font-size:90px;opacity:0;transition:.25s;filter:drop-shadow(0 10px 25px rgba(0,0,0,.5));text-align:center;line-height:1}
+#badge.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#badge small{display:block;font-size:13px;font-weight:700;background:rgba(0,0,0,.55);backdrop-filter:blur(12px);padding:6px 12px;border-radius:999px;margin-top:10px}
+/* Bawah FaceTime iPhone */
+#bottom{position:absolute;bottom:0;left:0;right:0;z-index:20;padding:0 14px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.75))}
+#brand{text-align:center;font-size:11px;letter-spacing:.22em;opacity:.7;margin-bottom:12px;font-weight:600}
+#controls{display:flex;justify-content:center;align-items:center;gap:14px}
+.btn{width:58px;height:58px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer}
+.btn.gray{background:rgba(255,255,255,.22);backdrop-filter:blur(12px);color:#fff}
+.btn.white{background:#fff;color:#111}
+.btn.red{background:#ff3b30;color:#fff;width:68px;height:68px;font-size:26px}
+.btn.green{background:#30d158;color:#fff}
+#guide{display:flex;gap:7px;overflow-x:auto;margin-top:14px;scrollbar-width:none;padding-bottom:2px}
+#guide::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;background:rgba(255,255,255,.16);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.18);padding:8px 11px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.chip.active{background:#fff;color:#000}
+#hint{text-align:center;font-size:11px;opacity:.6;margin-top:10px}
+#angryFlash{position:absolute;inset:0;background:rgba(255,0,0,.25);opacity:0;pointer-events:none;z-index:4}
 </style>
 </head>
 <body>
-<div id="wrap">
-  <video id="cam" autoplay muted playsinline></video>
-  <div id="vignette"></div>
-  <div id="angryFlash"></div>
-  <canvas id="fx"></canvas>
-
-  <div id="top">
-    <div class="pill"><span class="dot"></span><span id="camStatus">CAM OFF</span></div>
-    <div id="logo"><b>cam<span>reaction</span></b><i>BY TAMA-ID</i></div>
-    <div class="pill">🍎 iOS STYLE</div>
-  </div>
-
-  <div id="gestureBadge">👋 <span id="gestureText">Siap</span><small id="gestureSub"></small></div>
-
-  <div id="bottom">
-    <div id="guide">
-      <div id="guideTitle"><b>✦ Gesture iPhone</b><span>TAMA-ID v1.0</span></div>
-      <div id="chips">
-        <div class="chip" data-g="rain"><span class="e">👎👎</span><span class="n">HUJAN</span><span class="d">2x Jempol Bawah</span></div>
-        <div class="chip" data-g="hearts"><span class="e">🫶</span><span class="n">HEARTS</span><span class="d">Love 2 Tangan</span></div>
-        <div class="chip" data-g="confetti"><span class="e">✌️✌️</span><span class="n">CONFETTI</span><span class="d">2x Peace</span></div>
-        <div class="chip" data-g="fireworks"><span class="e">👍👍</span><span class="n">FIREWORKS</span><span class="d">2x Jempol Atas</span></div>
-        <div class="chip" data-g="laser"><span class="e">🤘🤘</span><span class="n">LASER</span><span class="d">2x Rock On</span></div>
-        <div class="chip" data-g="angry"><span class="e">🖕</span><span class="n">MARAH</span><span class="d">Middle Finger</span></div>
-      </div>
-      <div id="actions">
-        <button id="startBtn">📷 NYALAIN KAMERA</button>
-        <button id="testBtn">🎲 TES EFEK</button>
-      </div>
-      <div id="status">Izinkan kamera • Tangan harus kelihatan jelas • Cahaya terang</div>
-    </div>
-  </div>
+<div id="app">
+<video id="cam" autoplay muted playsinline></video>
+<canvas id="fx"></canvas>
+<div id="angryFlash"></div>
+<div id="island"><i></i><b></b></div>
+<div id="statusBar"><span id="time">09:41</span><span id="rightIcons">📶 📡 🔋</span></div>
+<div id="nameTag"><span></span> Tama-ID • camreaction</div>
+<div id="badge"><div id="badgeEmoji">👍</div><small id="badgeText">Fireworks</small></div>
+<div id="bottom">
+<div id="brand">CAMREACTION • BY TAMA-ID</div>
+<div id="controls">
+<button class="btn gray" id="muteBtn">🎤</button>
+<button class="btn gray" id="camBtn">📷</button>
+<button class="btn red" id="startBtn">📞</button>
+<button class="btn gray" onclick="spawn('angry')">🖕</button>
+<button class="btn green" onclick="spawn('hearts')">❤️</button>
 </div>
-
-<!-- MediaPipe Hands -->
+<div id="guide">
+<div class="chip" data-g="rain">👎👎 Hujan</div>
+<div class="chip" data-g="hearts">🫶 Hearts</div>
+<div class="chip" data-g="confetti">✌️✌️ Confetti</div>
+<div class="chip" data-g="fireworks">👍👍 Fireworks</div>
+<div class="chip" data-g="laser">🤘🤘 Laser</div>
+<div class="chip active" data-g="angry">🖕 Marah</div>
+</div>
+<div id="hint">Tahan gesture 1 detik • Cahaya terang • Tap chip buat tes efek</div>
+</div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
-
 <script>
-const video = document.getElementById('cam');
-const canvas = document.getElementById('fx');
-const ctx = canvas.getContext('2d');
-const badge = document.getElementById('gestureBadge');
-const gText = document.getElementById('gestureText');
-const gSub = document.getElementById('gestureSub');
-const statusEl = document.getElementById('status');
-const camStatus = document.getElementById('camStatus');
-const angryFlash = document.getElementById('angryFlash');
-let W,H,particles=[],lastTrigger=0,cooldown=1200,currentGesture='';
-
-function resize(){ W=canvas.width=innerWidth; H=canvas.height=innerHeight; }
-addEventListener('resize',resize); resize();
-
-function showBadge(emoji,label,sub=''){
-  gText.textContent = emoji+' '+label; gSub.textContent=sub;
-  badge.classList.add('show');
-  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c.dataset.g===label.toLowerCase()));
-  setTimeout(()=>badge.classList.remove('show'),1600);
-}
-
-// ===== PARTICLE ENGINE - iPhone Style =====
+const video=document.getElementById('cam'),canvas=document.getElementById('fx'),ctx=canvas.getContext('2d');
+const badge=document.getElementById('badge'),badgeEmoji=document.getElementById('badgeEmoji'),badgeText=document.getElementById('badgeText');
+let W,H,parts=[],last=0;
+function rs(){W=canvas.width=innerWidth;H=canvas.height=innerHeight}addEventListener('resize',rs);rs();
+setInterval(()=>{let d=new Date();document.getElementById('time').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')},1000);
+function show(e,t){badgeEmoji.textContent=e;badgeText.textContent=t;badge.classList.add('show');setTimeout(()=>badge.classList.remove('show'),1400)}
 function spawn(type){
-  const now=Date.now();
-  if(now-lastTrigger<cooldown) return; lastTrigger=now;
-  if(type==='rain'){
-    showBadge('👎','HUJAN','Storm Mode');
-    for(let i=0;i<180;i++) particles.push({type:'rain',x:Math.random()*W,y:-20-Math.random()*H*0.5,vx:-1+Math.random()*2,vy:12+Math.random()*10,len:18+Math.random()*22,opacity:.5+Math.random()*.5});
-  }
-  if(type==='hearts'){
-    showBadge('🫶','HEARTS','iPhone Hearts');
-    const em=['❤️','💖','💗','💓','❤️‍🔥'];
-    for(let i=0;i<42;i++) particles.push({type:'emoji',x:W/2+(Math.random()-.5)*220,y:H*0.62,emoji:em[i%em.length],vx:(Math.random()-.5)*4,vy:-4-Math.random()*6,scale:22+Math.random()*30,rot:(Math.random()-.5)*.6,life:1,decay:.008});
-  }
-  if(type==='confetti'){
-    showBadge('✌️','CONFETTI','Celebration');
-    const colors=['#ff5e8a','#ffd166','#5eead4','#a78bfa','#60a5fa','#34d399'];
-    for(let i=0;i<160;i++) particles.push({type:'confetti',x:W/2,y:H*0.35,vx:(Math.random()-.5)*11,vy:-6-Math.random()*9,w:6+Math.random()*8,h:8+Math.random()*10,color:colors[i%colors.length],rot:Math.random()*Math.PI,vr:(Math.random()-.5)*.3,gravity:.18,life:1});
-  }
-  if(type==='fireworks'){
-    showBadge('👍','FIREWORKS','Boom!');
-    for(let b=0;b<5;b++){
-      const cx=W*(0.2+Math.random()*0.6), cy=H*(0.15+Math.random()*0.3);
-      const col=`hsl(${Math.random()*360},90%,60%)`;
-      for(let i=0;i<70;i++){
-        const a=(Math.PI*2*i)/70;
-        particles.push({type:'fire',x:cx,y:cy,vx:Math.cos(a)*(2+Math.random()*5),vy:Math.sin(a)*(2+Math.random()*5),color:col,size:2+Math.random()*3,life:1,decay:.012});
-      }
-    }
-  }
-  if(type==='laser'){
-    showBadge('🤘','LASER','Rock On!');
-    const cols=['#ff2d95','#00ff88','#00d4ff','#ffe600','#ff6b00'];
-    for(let i=0;i<12;i++) particles.push({type:'laser',y:H*0.2+Math.random()*H*0.5,color:cols[i%cols.length],x:-50,life:1,angle:-0.15+Math.random()*0.3});
-  }
-  if(type==='angry'){
-    // 🖕 SPECIAL - Semua emot marah iPhone
-    showBadge('🖕','MODE MARAH','Semua emot marah keluar!');
-    angryFlash.style.opacity='1'; setTimeout(()=>angryFlash.style.opacity='0',500);
-    if(navigator.vibrate) navigator.vibrate([80,50,80,50,120]);
-    const angry=['😡','🤬','😤','👿','😠','💢','💥','🔥','🤯','😾','👹','💣'];
-    for(let i=0;i<70;i++) particles.push({type:'emoji',x:W/2+(Math.random()-.5)*260,y:H*0.55,emoji:angry[i%angry.length],vx:(Math.random()-.5)*7,vy:-7-Math.random()*8,scale:26+Math.random()*38,rot:(Math.random()-.5)*1,life:1,decay:.007});
-    // Tambah api di bawah
-    for(let i=0;i<30;i++) particles.push({type:'fire',x:W/2+(Math.random()-.5)*200,y:H*0.85,vx:(Math.random()-.5)*2,vy:-3-Math.random()*4,color:i%2?'#ff3b30':'#ff9500',size:4+Math.random()*5,life:1,decay:.02});
-  }
+let n=Date.now();if(n-last<900)return;last=n;
+document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c.dataset.g===type));
+if(type==='rain'){show('🌧️','Hujan Badai');for(let i=0;i<160;i++)parts.push({t:'rain',x:Math.random()*W,y:-20-Math.random()*H,vy:13+Math.random()*9,vx:-1+Math.random()*2})}
+if(type==='hearts'){show('❤️','Hearts');let em=['❤️','💖','💗','💓','❤️‍🔥'];for(let i=0;i<36;i++)parts.push({t:'em',x:W/2+(Math.random()-.5)*200,y:H*.6,em:em[i%em.length],vx:(Math.random()-.5)*4,vy:-5-Math.random()*6,s:28+Math.random()*28,life:1})}
+if(type==='confetti'){show('🎉','Confetti');let c=['#ff5e8a','#ffd166','#5eead4','#a78bfa','#60a5fa'];for(let i=0;i<140;i++)parts.push({t:'cf',x:W/2,y:H*.3,vx:(Math.random()-.5)*11,vy:-6-Math.random()*9,w:6+Math.random()*7,h:8+Math.random()*9,col:c[i%c.length],rot:Math.random()*3,vr:(Math.random()-.5)*.3,life:1})}
+if(type==='fireworks'){show('🎆','Fireworks');for(let b=0;b<5;b++){let cx=W*(.2+Math.random()*.6),cy=H*(.15+Math.random()*.3),col=`hsl(${Math.random()*360},90%,60%)`;for(let i=0;i<60;i++){let a=Math.PI*2*i/60;parts.push({t:'fw',x:cx,y:cy,vx:Math.cos(a)*(2+Math.random()*5),vy:Math.sin(a)*(2+Math.random()*5),col: col,sz:2+Math.random()*3,life:1})}}}
+if(type==='laser'){show('⚡','Laser');let cols=['#ff2d95','#00ff88','#00d4ff','#ffe600'];for(let i=0;i<10;i++)parts.push({t:'ls',y:H*.2+Math.random()*H*.5,col:cols[i%cols.length],life:1})}
+if(type==='angry'){show('😡','MODE MARAH');document.getElementById('angryFlash').style.opacity=1;setTimeout(()=>document.getElementById('angryFlash').style.opacity=0,450);if(navigator.vibrate)navigator.vibrate([80,50,80,50,120]);let a=['😡','🤬','😤','👿','😠','💢','💥','🔥','🤯','👹','💣'];for(let i=0;i<65;i++)parts.push({t:'em',x:W/2+(Math.random()-.5)*260,y:H*.55,em:a[i%a.length],vx:(Math.random()-.5)*7,vy:-7-Math.random()*8,s:30+Math.random()*36,life:1});for(let i=0;i<25;i++)parts.push({t:'fw',x:W/2+(Math.random()-.5)*200,y:H*.85,vx:(Math.random()-.5)*2,vy:-3-Math.random()*4,col:i%2?'#ff3b30':'#ff9500',sz:4+Math.random()*5,life:1})}
 }
-
 function loop(){
-  ctx.clearRect(0,0,W,H);
-  particles = particles.filter(p=>p.life>0);
-  for(let p of particles){
-    if(p.type==='rain'){ p.x+=p.vx; p.y+=p.vy; ctx.strokeStyle=`rgba(174,194,255,${p.opacity})`; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x+p.vx*2,p.y+p.len); ctx.stroke(); if(p.y>H) p.life=0; }
-    if(p.type==='emoji'){ p.x+=p.vx; p.y+=p.vy; p.vy+=0.12; p.life-=p.decay; ctx.save(); ctx.globalAlpha=Math.max(p.life,0); ctx.font=`${p.scale}px sans-serif`; ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillText(p.emoji,0,0); ctx.restore(); }
-    if(p.type==='confetti'){ p.x+=p.vx; p.y+=p.vy; p.vy+=p.gravity; p.rot+=p.vr; p.life-=0.006; ctx.save(); ctx.globalAlpha=Math.max(p.life,0); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle=p.color; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore(); }
-    if(p.type==='fire'){ p.x+=p.vx; p.y+=p.vy; p.vx*=0.98; p.vy*=0.98; p.life-=p.decay; ctx.save(); ctx.globalAlpha=Math.max(p.life,0); ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2); ctx.fill(); ctx.restore(); }
-    if(p.type==='laser'){ p.life-=0.015; ctx.save(); ctx.globalAlpha=Math.max(p.life,0); ctx.strokeStyle=p.color; ctx.lineWidth=4; ctx.shadowColor=p.color; ctx.shadowBlur=18; ctx.beginPath(); ctx.moveTo(-20,p.y); ctx.lineTo(W+20,p.y+Math.tan(p.angle)*W); ctx.stroke(); ctx.restore(); }
-  }
-  requestAnimationFrame(loop);
-}
-loop();
-
-// ===== HAND GESTURE DETECTION =====
-function isFingerUp(lm, tip, pip, mcp, isThumb=false){
-  if(isThumb) return Math.abs(lm[tip].x - lm[mcp].x) > 0.06;
-  return lm[tip].y < lm[pip].y;
-}
-function detectOneHand(lm){
-  const thumbUp = lm[4].y < lm[3].y && lm[4].y < lm[2].y;
-  const thumbDown = lm[4].y > lm[3].y && lm[4].y > lm[2].y;
-  const indexUp = lm[8].y < lm[6].y;
-  const middleUp = lm[12].y < lm[10].y;
-  const ringUp = lm[16].y < lm[14].y;
-  const pinkyUp = lm[20].y < lm[18].y;
-
-  // 🖕 MIDDLE FINGER ONLY
-  if(middleUp && !indexUp && !ringUp && !pinkyUp) return 'angry';
-  // 👍 THUMB UP ONLY
-  if(thumbUp && !indexUp && !middleUp && !ringUp && !pinkyUp) return 'thumbUp';
-  // 👎 THUMB DOWN ONLY
-  if(thumbDown && !indexUp && !middleUp && !ringUp && !pinkyUp) return 'thumbDown';
-  // ✌️ PEACE
-  if(indexUp && middleUp && !ringUp && !pinkyUp) return 'peace';
-  // 🤘 ROCK
-  if(indexUp && pinkyUp && !middleUp && !ringUp) return 'rock';
-  // 🫶 HEART (single hand approximation: thumb+index membentuk love)
-  if(thumbUp && indexUp && !middleUp && !ringUp && !pinkyUp){
-    const dx = Math.abs(lm[4].x - lm[8].x);
-    if(dx < 0.08) return 'heart';
-  }
-  return null;
-}
-
-let hands;
-let lastGestures = [];
-async function startCam(){
-  try{
-    const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});
-    video.srcObject = stream;
-    camStatus.textContent='CAM ON • LIVE';
-    statusEl.textContent='Kamera nyala • Coba gesture tangan lu';
-    document.getElementById('startBtn').textContent='✅ KAMERA NYALA';
-    document.getElementById('startBtn').disabled=true;
-
-    hands = new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`});
-    hands.setOptions({maxNumHands:2,modelComplexity:1,minDetectionConfidence:0.6,minTrackingConfidence:0.5});
-    hands.onResults(res=>{
-      if(!res.multiHandLandmarks || res.multiHandLandmarks.length===0) return;
-      const gestures = res.multiHandLandmarks.map(detectOneHand).filter(Boolean);
-      // 2 tangan
-      if(gestures.length===2){
-        if(gestures[0]==='thumbUp' && gestures[1]==='thumbUp') return spawn('fireworks');
-        if(gestures[0]==='thumbDown' && gestures[1]==='thumbDown') return spawn('rain');
-        if(gestures[0]==='peace' && gestures[1]==='peace') return spawn('confetti');
-        if(gestures[0]==='rock' && gestures[1]==='rock') return spawn('laser');
-        if(gestures[0]==='heart' || gestures[1]==='heart') return spawn('hearts');
-        if(gestures.includes('angry')) return spawn('angry');
-      }
-      // 1 tangan
-      if(gestures.length===1){
-        if(gestures[0]==='angry') return spawn('angry');
-        if(gestures[0]==='heart') return spawn('hearts');
-      }
-    });
-
-    const cam = new Camera(video,{onFrame:async()=>{ await hands.send({image:video}); },width:1280,height:720});
-    cam.start();
-  }catch(e){
-    alert('Gagal buka kamera: '+e.message+'\nCoba buka via https / localhost');
-    statusEl.textContent='Kamera gagal, cek izin browser';
-  }
-}
-
-document.getElementById('startBtn').onclick=startCam;
-document.getElementById('testBtn').onclick=()=>{
-  const arr=['rain','hearts','confetti','fireworks','laser','angry'];
-  spawn(arr[Math.floor(Math.random()*arr.length)]);
-};
-document.querySelectorAll('.chip').forEach(ch=>{
-  ch.onclick=()=>spawn(ch.dataset.g);
-});
+ctx.clearRect(0,0,W,H);parts=parts.filter(p=>p.life===undefined||p.life>0);
+for(let p of parts){
+if(p.t==='rain'){p.x+=p.vx;p.y+=p.vy;ctx.strokeStyle='rgba(174,194,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x,p.y+20);ctx.stroke();if(p.y>H)p.life=0}
+if(p.t==='em'){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life-=.008;ctx.save();ctx.globalAlpha=Math.max(p.life,0);ctx.font=p.s+'px sans-serif';ctx.fillText(p.em,p.x,p.y);ctx.restore()}
+if(p.t==='cf'){p.x+=p.vx;p.y+=p.vy;p.vy+=.18;p.rot+=p.vr;p.life-=.006;ctx.save();ctx.globalAlpha=Math.max(p.life,0);ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.col;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore()}
+if(p.t==='fw'){p.x+=p.vx;p.y+=p.vy;p.vx*=.98;p.vy*=.98;p.life-=.012;ctx.save();ctx.globalAlpha=Math.max(p.life,0);ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.sz,0,7);ctx.fill();ctx.restore()}
+if(p.t==='ls'){p.life-=.015;ctx.save();ctx.globalAlpha=Math.max(p.life,0);ctx.strokeStyle=p.col;ctx.lineWidth=4;ctx.shadowColor=p.col;ctx.shadowBlur=18;ctx.beginPath();ctx.moveTo(-20,p.y);ctx.lineTo(W+20,p.y+20);ctx.stroke();ctx.restore()}
+}requestAnimationFrame(loop)}loop();
+function detect(lm){
+let tu=lm[4].y<lm[3].y,td=lm[4].y>lm[3].y,iu=lm[8].y<lm[6].y,mu=lm[12].y<lm[10].y,ru=lm[16].y<lm[14].y,pu=lm[20].y<lm[18].y;
+if(mu&&!iu&&!ru&&!pu)return'angry';
+if(tu&&!iu&&!mu&&!ru&&!pu)return'thumbUp';
+if(td&&!iu&&!mu&&!ru&&!pu)return'thumbDown';
+if(iu&&mu&&!ru&&!pu)return'peace';
+if(iu&&pu&&!mu&&!ru)return'rock';
+if(tu&&iu&&!mu&&!ru&&!pu)return'heart';
+return null}
+async function start(){
+try{let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});video.srcObject=s;
+let hands=new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`});
+hands.setOptions({maxNumHands:2,modelComplexity:1,minDetectionConfidence:.6,minTrackingConfidence:.5});
+hands.onResults(r=>{if(!r.multiHandLandmarks)return;let g=r.multiHandLandmarks.map(detect).filter(Boolean);
+if(g.length===2){if(g[0]==='thumbUp'&&g[1]==='thumbUp')spawn('fireworks');if(g[0]==='thumbDown'&&g[1]==='thumbDown')spawn('rain');if(g[0]==='peace'&&g[1]==='peace')spawn('confetti');if(g[0]==='rock'&&g[1]==='rock')spawn('laser');if(g.includes('heart'))spawn('hearts');if(g.includes('angry'))spawn('angry')}
+if(g.length===1){if(g[0]==='angry')spawn('angry');if(g[0]==='heart')spawn('hearts')}});
+let cam=new Camera(video,{onFrame:async()=>await hands.send({image:video}),width:1280,height:720});cam.start();
+document.getElementById('startBtn').textContent='✅';}catch(e){alert('Izinkan kamera + buka via https')}} 
+document.getElementById('startBtn').onclick=start;
+document.getElementById('camBtn').onclick=()=>video.style.transform=video.style.transform==='scaleX(1)'?'scaleX(-1)':'scaleX(1)';
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>spawn(c.dataset.g));
 </script>
 </body>
 </html>
