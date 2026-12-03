@@ -3,104 +3,61 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>camreaction - by Tama-ID</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;800&display=swap" rel="stylesheet">
+<title>camreaction - Tama-ID</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#000;font-family:Inter,sans-serif;overflow:hidden;height:100dvh;color:#fff}
-#app{position:fixed;inset:0;background:#000}
-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
-/* Dynamic Island iPhone */
-#island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:126px;height:34px;background:#000;border-radius:999px;z-index:20;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;gap:6px;border:1px solid #222}
-#island i{width:9px;height:9px;background:#1a1a1a;border-radius:50%;display:block}
-#island b{width:6px;height:6px;background:#0a2a4a;border-radius:50%;display:block}
-/* Status atas kayak iPhone */
-#statusBar{position:absolute;top:0;left:0;right:0;z-index:15;display:flex;justify-content:space-between;padding:14px 26px 0;font-size:13px;font-weight:600}
-#time{letter-spacing:.02em}
-#rightIcons{opacity:.95}
-/* Nama FaceTime */
-#nameTag{position:absolute;top:52px;left:14px;z-index:15;background:rgba(0,0,0,.35);backdrop-filter:blur(10px);padding:6px 10px;border-radius:8px;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center}
-#nameTag span{width:7px;height:7px;background:#30d158;border-radius:50%}
-/* Badge efek tengah - PERSIS IPHONE */
-#badge{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%) scale(.6);z-index:10;font-size:90px;opacity:0;transition:.25s;filter:drop-shadow(0 10px 25px rgba(0,0,0,.5));text-align:center;line-height:1}
-#badge.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#badge small{display:block;font-size:13px;font-weight:700;background:rgba(0,0,0,.55);backdrop-filter:blur(12px);padding:6px 12px;border-radius:999px;margin-top:10px}
-/* Bawah FaceTime iPhone */
-#bottom{position:absolute;bottom:0;left:0;right:0;z-index:20;padding:0 14px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.75))}
-#brand{text-align:center;font-size:11px;letter-spacing:.22em;opacity:.7;margin-bottom:12px;font-weight:600}
-#controls{display:flex;justify-content:center;align-items:center;gap:14px}
-.btn{width:58px;height:58px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer}
-.btn.gray{background:rgba(255,255,255,.22);backdrop-filter:blur(12px);color:#fff}
-.btn.white{background:#fff;color:#111}
-.btn.red{background:#ff3b30;color:#fff;width:68px;height:68px;font-size:26px}
-.btn.green{background:#30d158;color:#fff}
-#guide{display:flex;gap:7px;overflow-x:auto;margin-top:14px;scrollbar-width:none;padding-bottom:2px}
-#guide::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;background:rgba(255,255,255,.16);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.18);padding:8px 11px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
-.chip.active{background:#fff;color:#000}
-#hint{text-align:center;font-size:11px;opacity:.6;margin-top:10px}
-#angryFlash{position:absolute;inset:0;background:rgba(255,0,0,.25);opacity:0;pointer-events:none;z-index:4}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);
+filter:brightness(1.18) contrast(1.08) saturate(1.15) sharpen(1);
+}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+/* tombol kecil, ngumpet di pojok, biar polos kayak video dia */
+#start{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.4);color:#fff;border:0;width:100%;height:100%;font-size:18px;font-weight:700;backdrop-filter:blur(4px)}
+#start small{display:block;font-weight:400;font-size:13px;opacity:.7;margin-top:8px}
+#dot{position:fixed;bottom:12px;right:12px;z-index:9;font-size:10px;color:rgba(255,255,255,.4)}
 </style>
 </head>
 <body>
-<div id="app">
 <video id="cam" autoplay muted playsinline></video>
 <canvas id="fx"></canvas>
-<div id="angryFlash"></div>
-<div id="island"><i></i><b></b></div>
-<div id="statusBar"><span id="time">09:41</span><span id="rightIcons">📶 📡 🔋</span></div>
-<div id="nameTag"><span></span> Tama-ID • camreaction</div>
-<div id="badge"><div id="badgeEmoji">👍</div><small id="badgeText">Fireworks</small></div>
-<div id="bottom">
-<div id="brand">CAMREACTION • BY TAMA-ID</div>
-<div id="controls">
-<button class="btn gray" id="muteBtn">🎤</button>
-<button class="btn gray" id="camBtn">📷</button>
-<button class="btn red" id="startBtn">📞</button>
-<button class="btn gray" onclick="spawn('angry')">🖕</button>
-<button class="btn green" onclick="spawn('hearts')">❤️</button>
-</div>
-<div id="guide">
-<div class="chip" data-g="rain">👎👎 Hujan</div>
-<div class="chip" data-g="hearts">🫶 Hearts</div>
-<div class="chip" data-g="confetti">✌️✌️ Confetti</div>
-<div class="chip" data-g="fireworks">👍👍 Fireworks</div>
-<div class="chip" data-g="laser">🤘🤘 Laser</div>
-<div class="chip active" data-g="angry">🖕 Marah</div>
-</div>
-<div id="hint">Tahan gesture 1 detik • Cahaya terang • Tap chip buat tes efek</div>
-</div>
-</div>
+<button id="start">TAP BUAT MULAI KAMERA<small>by Tama-ID • camreaction</small></button>
+<div id="dot">camreaction</div>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
 <script>
 const video=document.getElementById('cam'),canvas=document.getElementById('fx'),ctx=canvas.getContext('2d');
-const badge=document.getElementById('badge'),badgeEmoji=document.getElementById('badgeEmoji'),badgeText=document.getElementById('badgeText');
-let W,H,parts=[],last=0;
-function rs(){W=canvas.width=innerWidth;H=canvas.height=innerHeight}addEventListener('resize',rs);rs();
-setInterval(()=>{let d=new Date();document.getElementById('time').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')},1000);
-function show(e,t){badgeEmoji.textContent=e;badgeText.textContent=t;badge.classList.add('show');setTimeout(()=>badge.classList.remove('show'),1400)}
-function spawn(type){
-let n=Date.now();if(n-last<900)return;last=n;
-document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c.dataset.g===type));
-if(type==='rain'){show('🌧️','Hujan Badai');for(let i=0;i<160;i++)parts.push({t:'rain',x:Math.random()*W,y:-20-Math.random()*H,vy:13+Math.random()*9,vx:-1+Math.random()*2})}
-if(type==='hearts'){show('❤️','Hearts');let em=['❤️','💖','💗','💓','❤️‍🔥'];for(let i=0;i<36;i++)parts.push({t:'em',x:W/2+(Math.random()-.5)*200,y:H*.6,em:em[i%em.length],vx:(Math.random()-.5)*4,vy:-5-Math.random()*6,s:28+Math.random()*28,life:1})}
-if(type==='confetti'){show('🎉','Confetti');let c=['#ff5e8a','#ffd166','#5eead4','#a78bfa','#60a5fa'];for(let i=0;i<140;i++)parts.push({t:'cf',x:W/2,y:H*.3,vx:(Math.random()-.5)*11,vy:-6-Math.random()*9,w:6+Math.random()*7,h:8+Math.random()*9,col:c[i%c.length],rot:Math.random()*3,vr:(Math.random()-.5)*.3,life:1})}
-if(type==='fireworks'){show('🎆','Fireworks');for(let b=0;b<5;b++){let cx=W*(.2+Math.random()*.6),cy=H*(.15+Math.random()*.3),col=`hsl(${Math.random()*360},90%,60%)`;for(let i=0;i<60;i++){let a=Math.PI*2*i/60;parts.push({t:'fw',x:cx,y:cy,vx:Math.cos(a)*(2+Math.random()*5),vy:Math.sin(a)*(2+Math.random()*5),col: col,sz:2+Math.random()*3,life:1})}}}
-if(type==='laser'){show('⚡','Laser');let cols=['#ff2d95','#00ff88','#00d4ff','#ffe600'];for(let i=0;i<10;i++)parts.push({t:'ls',y:H*.2+Math.random()*H*.5,col:cols[i%cols.length],life:1})}
-if(type==='angry'){show('😡','MODE MARAH');document.getElementById('angryFlash').style.opacity=1;setTimeout(()=>document.getElementById('angryFlash').style.opacity=0,450);if(navigator.vibrate)navigator.vibrate([80,50,80,50,120]);let a=['😡','🤬','😤','👿','😠','💢','💥','🔥','🤯','👹','💣'];for(let i=0;i<65;i++)parts.push({t:'em',x:W/2+(Math.random()-.5)*260,y:H*.55,em:a[i%a.length],vx:(Math.random()-.5)*7,vy:-7-Math.random()*8,s:30+Math.random()*36,life:1});for(let i=0;i<25;i++)parts.push({t:'fw',x:W/2+(Math.random()-.5)*200,y:H*.85,vx:(Math.random()-.5)*2,vy:-3-Math.random()*4,col:i%2?'#ff3b30':'#ff9500',sz:4+Math.random()*5,life:1})}
+let W,H,P=[],last=0;
+function rs(){W=canvas.width=innerWidth*devicePixelRatio;H=canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);W=innerWidth;H=innerHeight}
+addEventListener('resize',rs);rs();
+function spawn(t){
+let n=Date.now();if(n-last<1000)return;last=n;
+// HUJAN - kayak di video dia: awan diatas + hujan deres
+if(t==='rain'){for(let i=0;i<220;i++)P.push({k:'rain',x:Math.random()*W,y:Math.random()*-H,vy:16+Math.random()*12,vx:-2});for(let i=0;i<8;i++)P.push({k:'cloud',x:Math.random()*W,y:10+Math.random()*60,s:180+Math.random()*220,life:1})}
+// HATI - merah 3D glossy kayak iPhone, bukan emoji kotak
+if(t==='hearts'){for(let i=0;i<22;i++)P.push({k:'heart',x:W/2+(Math.random()-.5)*260,y:H*.62,vx:(Math.random()-.5)*2.5,vy:-3-Math.random()*4,s:28+Math.random()*38,rot:(Math.random()-.5)*.5,life:1})}
+// LASER - layar berubah warna pink -> orange -> hijau + sinar, persis video dia
+if(t==='laser'){P.push({k:'wash',life:1});for(let i=0;i<14;i++)P.push({k:'beam',y:H*.15+Math.random()*H*.7,col:['#ff2d95','#ff5c00','#00ff6a','#00d4ff'][i%4],life:1})}
+// KEMBANG API - real, dari belakang
+if(t==='fire'){for(let b=0;b<4;b++){let cx=W*(.15+Math.random()*.7),cy=H*(.08+Math.random()*.25),col=`hsl(${40+Math.random()*80},100%,65%)`;for(let i=0;i<90;i++){let a=Math.PI*2*i/90; P.push({k:'fw',x:cx,y:cy,vx:Math.cos(a)*(1+Math.random()*5),vy:Math.sin(a)*(1+Math.random()*5),col:Math.random()>.5?col:'#fff',sz:1.5+Math.random()*2.5,life:1})}}}
+// CONFETTI - kecil warna warni kayak iPhone
+if(t==='confetti'){let cols=['#ff5e8a','#ffd166','#5eead4','#a78bfa','#60a5fa','#ff8a00'];for(let i=0;i<160;i++)P.push({k:'cf',x:W/2,y:H*.3,vx:(Math.random()-.5)*9,vy:-4-Math.random()*8,w:5+Math.random()*6,h:7+Math.random()*8,col:cols[i%cols.length],rot:Math.random()*3,vr:(Math.random()-.5)*.3,life:1})}
+// MARAH - 🖕
+if(t==='angry'){for(let i=0;i<55;i++){let em=['😡','🤬','😤','👿','💢','🔥','💥'][i%7];P.push({k:'em',x:W/2+(Math.random()-.5)*240,y:H*.5,em,vx:(Math.random()-.5)*6,vy:-6-Math.random()*7,s:30+Math.random()*32,life:1})}}
 }
+function heart(x,y,s,rot){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(s/30,s/30);ctx.fillStyle='#ff2a2a';ctx.shadowColor='rgba(255,0,0,.5)';ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(0,10);ctx.bezierCurveTo(-18,-4,-9,-18,0,-8);ctx.bezierCurveTo(9,-18,18,-4,0,10);ctx.fill();ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.ellipse(-7,-6,3.5,2,-.5,0,7);ctx.fill();ctx.restore()}
 function loop(){
-ctx.clearRect(0,0,W,H);parts=parts.filter(p=>p.life===undefined||p.life>0);
-for(let p of parts){
-if(p.t==='rain'){p.x+=p.vx;p.y+=p.vy;ctx.strokeStyle='rgba(174,194,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x,p.y+20);ctx.stroke();if(p.y>H)p.life=0}
-if(p.t==='em'){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life-=.008;ctx.save();ctx.globalAlpha=Math.max(p.life,0);ctx.font=p.s+'px sans-serif';ctx.fillText(p.em,p.x,p.y);ctx.restore()}
-if(p.t==='cf'){p.x+=p.vx;p.y+=p.vy;p.vy+=.18;p.rot+=p.vr;p.life-=.006;ctx.save();ctx.globalAlpha=Math.max(p.life,0);ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.col;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore()}
-if(p.t==='fw'){p.x+=p.vx;p.y+=p.vy;p.vx*=.98;p.vy*=.98;p.life-=.012;ctx.save();ctx.globalAlpha=Math.max(p.life,0);ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.sz,0,7);ctx.fill();ctx.restore()}
-if(p.t==='ls'){p.life-=.015;ctx.save();ctx.globalAlpha=Math.max(p.life,0);ctx.strokeStyle=p.col;ctx.lineWidth=4;ctx.shadowColor=p.col;ctx.shadowBlur=18;ctx.beginPath();ctx.moveTo(-20,p.y);ctx.lineTo(W+20,p.y+20);ctx.stroke();ctx.restore()}
+ctx.clearRect(0,0,W,H);P=P.filter(p=>p.life===undefined||p.life>0);
+for(let p of P){
+if(p.k==='rain'){p.x+=p.vx;p.y+=p.vy;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-2,p.y+22);ctx.stroke();if(p.y>H)p.life=0}
+if(p.k==='cloud'){p.life-=.004;ctx.save();ctx.globalAlpha=Math.max(p.life,0)*.95;ctx.fillStyle='#fff';ctx.filter='blur(18px)';ctx.beginPath();ctx.ellipse(p.x,p.y,p.s,p.s*.35,0,0,7);ctx.fill();ctx.restore();ctx.filter='none'}
+if(p.k==='heart'){p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.life-=.006;ctx.globalAlpha=Math.max(p.life,0);heart(p.x,p.y,p.s,p.rot);ctx.globalAlpha=1}
+if(p.k==='wash'){p.life-=.012;ctx.fillStyle=`rgba(255,45,149,${p.life*.45})`;ctx.fillRect(0,0,W,H)}
+if(p.k==='beam'){p.life-=.01;ctx.save();ctx.globalAlpha=Math.max(p.life,0);ctx.strokeStyle=p.col;ctx.lineWidth=5;ctx.shadowColor=p.col;ctx.shadowBlur=25;ctx.beginPath();ctx.moveTo(-20,p.y);ctx.lineTo(W+20,p.y-80);ctx.stroke();ctx.restore()}
+if(p.k==='fw'){p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy*=.985;p.vy+=.02;p.life-=.008;ctx.save();ctx.globalAlpha=Math.max(p.life,0);ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.sz,0,7);ctx.fill();ctx.restore()}
+if(p.k==='cf'){p.x+=p.vx;p.y+=p.vy;p.vy+=.15;p.rot+=p.vr;p.life-=.005;ctx.save();ctx.globalAlpha=Math.max(p.life,0);ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.col;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore()}
+if(p.k==='em'){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life-=.008;ctx.save();ctx.globalAlpha=Math.max(p.life,0);ctx.font=p.s+'px sans-serif';ctx.fillText(p.em,p.x,p.y);ctx.restore()}
 }requestAnimationFrame(loop)}loop();
-function detect(lm){
+function det(lm){
 let tu=lm[4].y<lm[3].y,td=lm[4].y>lm[3].y,iu=lm[8].y<lm[6].y,mu=lm[12].y<lm[10].y,ru=lm[16].y<lm[14].y,pu=lm[20].y<lm[18].y;
 if(mu&&!iu&&!ru&&!pu)return'angry';
 if(tu&&!iu&&!mu&&!ru&&!pu)return'thumbUp';
@@ -109,18 +66,21 @@ if(iu&&mu&&!ru&&!pu)return'peace';
 if(iu&&pu&&!mu&&!ru)return'rock';
 if(tu&&iu&&!mu&&!ru&&!pu)return'heart';
 return null}
-async function start(){
-try{let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});video.srcObject=s;
+document.getElementById('start').onclick=async()=>{
+document.getElementById('start').remove();
+try{
+let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:60}},audio:false});
+video.srcObject=s;
 let hands=new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`});
 hands.setOptions({maxNumHands:2,modelComplexity:1,minDetectionConfidence:.6,minTrackingConfidence:.5});
-hands.onResults(r=>{if(!r.multiHandLandmarks)return;let g=r.multiHandLandmarks.map(detect).filter(Boolean);
-if(g.length===2){if(g[0]==='thumbUp'&&g[1]==='thumbUp')spawn('fireworks');if(g[0]==='thumbDown'&&g[1]==='thumbDown')spawn('rain');if(g[0]==='peace'&&g[1]==='peace')spawn('confetti');if(g[0]==='rock'&&g[1]==='rock')spawn('laser');if(g.includes('heart'))spawn('hearts');if(g.includes('angry'))spawn('angry')}
+hands.onResults(r=>{if(!r.multiHandLandmarks)return;let g=r.multiHandLandmarks.map(det).filter(Boolean);
+if(g.length===2){if(g[0]==='thumbUp'&&g[1]==='thumbUp')spawn('fire');if(g[0]==='thumbDown'&&g[1]==='thumbDown')spawn('rain');if(g[0]==='peace'&&g[1]==='peace')spawn('confetti');if(g[0]==='rock'&&g[1]==='rock')spawn('laser');if(g.includes('heart'))spawn('hearts');if(g.includes('angry'))spawn('angry')}
 if(g.length===1){if(g[0]==='angry')spawn('angry');if(g[0]==='heart')spawn('hearts')}});
-let cam=new Camera(video,{onFrame:async()=>await hands.send({image:video}),width:1280,height:720});cam.start();
-document.getElementById('startBtn').textContent='✅';}catch(e){alert('Izinkan kamera + buka via https')}} 
-document.getElementById('startBtn').onclick=start;
-document.getElementById('camBtn').onclick=()=>video.style.transform=video.style.transform==='scaleX(1)'?'scaleX(-1)':'scaleX(1)';
-document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>spawn(c.dataset.g));
+let cam=new Camera(video,{onFrame:async()=>await hands.send({image:video}),width:1920,height:1080});cam.start();
+}catch(e){alert('Izinkan kamera, buka via https')}
+// Tes pake klik 2x biar bisa cek efek tanpa gesture
+let lastTap=0;document.body.addEventListener('dblclick',()=>spawn(['rain','hearts','laser','fire','confetti'][Math.floor(Math.random()*5)]));
+};
 </script>
 </body>
 </html>
